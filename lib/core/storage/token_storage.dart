@@ -10,9 +10,22 @@ class TokenStorage {
   static const _profileKey = 'carepet_profile';
   final FlutterSecureStorage _storage;
 
-  Future<String?> readToken() => _storage.read(key: _tokenKey);
-  Future<void> saveToken(String token) =>
-      _storage.write(key: _tokenKey, value: token);
+  Future<String?> readToken() async {
+    try {
+      final token = await _storage.read(key: _tokenKey);
+      return token?.trim().isNotEmpty == true ? token : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveToken(String token) async {
+    if (token.trim().isEmpty) {
+      throw ArgumentError.value(token, 'token', 'Token tidak boleh kosong.');
+    }
+    await _storage.write(key: _tokenKey, value: token.trim());
+  }
+
   Future<void> saveProfile(Map<String, dynamic> profile) =>
       _storage.write(key: _profileKey, value: jsonEncode(profile));
   Future<Map<String, dynamic>> readProfile() async {
@@ -26,7 +39,10 @@ class TokenStorage {
   }
 
   Future<void> clear() async {
-    await _storage.delete(key: _tokenKey);
-    await _storage.delete(key: _profileKey);
+    try {
+      await _storage.delete(key: _tokenKey);
+    } finally {
+      await _storage.delete(key: _profileKey);
+    }
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/carepet_design.dart';
 import '../../domain/models/availability.dart';
 import '../state/home_controller.dart';
 
@@ -50,17 +51,72 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: EdgeInsets.zero,
         children: [
           Container(
-            color: const Color(0xfff4f3f1),
-            padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Halo!',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+            margin: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [CarePetColors.prussian, CarePetColors.dusk],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: CarePetColors.ink.withValues(alpha: .16),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
                 ),
-                SizedBox(height: 4),
-                Text('Selamat Datang di CarePet'),
+              ],
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Halo!',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: CarePetColors.alabaster.withValues(alpha: .8),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      const Text(
+                        'Selamat datang di CarePet',
+                        style: TextStyle(
+                          fontSize: 22,
+                          height: 1.2,
+                          color: CarePetColors.alabaster,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Semua kebutuhan si manis, lebih terencana.',
+                        style: TextStyle(
+                          color: CarePetColors.alabaster.withValues(alpha: .85),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: CarePetColors.denim.withValues(alpha: .35),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.pets,
+                    color: CarePetColors.alabaster,
+                    size: 30,
+                  ),
+                ),
               ],
             ),
           ),
@@ -73,11 +129,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     'Pilih layanan',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
-                ),
-                IconButton(
-                  onPressed: () => _state.load(refresh: true),
-                  tooltip: 'Muat ulang',
-                  icon: const Icon(Icons.refresh),
                 ),
               ],
             ),
@@ -153,7 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: () => widget.onBook(_state.selectedService),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
-                  backgroundColor: const Color(0xff2d2d2d),
+                  backgroundColor: CarePetColors.dusk,
                 ),
                 child: const Text('Cek Jadwal & Booking'),
               ),
@@ -170,23 +221,62 @@ class _HomeScreenState extends State<HomeScreen> {
     required String extra,
     required VoidCallback onTap,
   }) => Card(
-    margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
+    color: CarePetColors.alabaster,
+    margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: BorderSide(color: CarePetColors.denim.withValues(alpha: .3)),
+    ),
     child: InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(18),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 7),
-            Text(description, style: const TextStyle(color: Colors.black54)),
-            const SizedBox(height: 4),
-            Text(
-              extra,
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: CarePetColors.denim.withValues(alpha: .18),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Icon(
+                title.contains('Penitipan')
+                    ? Icons.hotel_outlined
+                    : Icons.content_cut_rounded,
+                color: CarePetColors.dusk,
+              ),
             ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    description,
+                    style: const TextStyle(color: CarePetColors.dusk),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    extra,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: CarePetColors.dusk,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: CarePetColors.denim),
           ],
         ),
       ),

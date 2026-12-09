@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/carepet_design.dart';
 import '../../domain/models/pet.dart';
 import '../state/pet_form_controller.dart';
 
@@ -62,6 +63,32 @@ class _PetFormScreenState extends State<PetFormScreen> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              Container(
+                padding: const EdgeInsets.all(18),
+                margin: const EdgeInsets.only(bottom: 18),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [CarePetColors.prussian, CarePetColors.dusk],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.pets, size: 32, color: CarePetColors.alabaster),
+                    SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        'Kenali teman berbulu Anda',
+                        style: TextStyle(
+                          color: CarePetColors.alabaster,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               _field(
                 'Nama hewan *',
                 _name,
@@ -100,17 +127,19 @@ class _PetFormScreenState extends State<PetFormScreen> {
                   padding: EdgeInsets.only(bottom: 12),
                   child: Text(
                     'Catatan khusus kosong tidak dikirim saat edit karena aturan validasi API saat ini.',
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                    style: TextStyle(fontSize: 12, color: CarePetColors.dusk),
                   ),
                 ),
               FilledButton(
                 onPressed: _state.isSaving ? null : _save,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(50),
-                  backgroundColor: const Color(0xff2d2d2d),
+                  backgroundColor: CarePetColors.dusk,
                 ),
                 child: _state.isSaving
-                    ? const CircularProgressIndicator(color: Colors.white)
+                    ? const CircularProgressIndicator(
+                        color: CarePetColors.alabaster,
+                      )
                     : const Text('Simpan'),
               ),
             ],

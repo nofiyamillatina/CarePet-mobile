@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'account_screen.dart';
 import 'booking_screen.dart';
+import 'history_screen.dart';
 import 'home_screen.dart';
 import '../state/main_shell_controller.dart';
 
@@ -27,6 +28,7 @@ class _MainShellState extends State<MainShell> {
       final pages = [
         HomeScreen(onBook: _state.openBooking),
         BookingScreen(selection: _state.bookingService),
+        const HistoryScreen(),
         const AccountScreen(),
       ];
       return Scaffold(
@@ -44,6 +46,11 @@ class _MainShellState extends State<MainShell> {
               icon: Icon(Icons.calendar_month_outlined),
               selectedIcon: Icon(Icons.calendar_month),
               label: 'Booking',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.history_outlined),
+              selectedIcon: Icon(Icons.history),
+              label: 'Riwayat',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline),

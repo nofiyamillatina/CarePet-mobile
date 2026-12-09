@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/carepet_design.dart';
 import '../../core/session/session_events.dart';
 import '../../domain/models/pet_owner_profile.dart';
 import '../state/account_controller.dart';
@@ -131,59 +132,73 @@ class _AccountScreenState extends State<AccountScreen> {
           children: [
             const Text(
               'Kelola profil Anda',
-              style: TextStyle(color: Colors.black54),
+              style: TextStyle(color: CarePetColors.dusk),
             ),
             const SizedBox(height: 6),
             const Text(
               'API pembaruan profil belum tersedia; perubahan profil disimpan di perangkat ini.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              style: TextStyle(fontSize: 12, color: CarePetColors.dusk),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'Profil pet owner',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 14),
-            Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  _field(
-                    'Nama lengkap',
-                    _name,
-                    validator: (value) => _required(value, 'Nama lengkap'),
-                  ),
-                  _field(
-                    'Email',
-                    _email,
-                    keyboard: TextInputType.emailAddress,
-                    validator: _validateEmail,
-                  ),
-                  _field(
-                    'Nomor WhatsApp',
-                    _whatsapp,
-                    keyboard: TextInputType.phone,
-                    validator: _validateWhatsapp,
-                  ),
-                  _field(
-                    'Alamat',
-                    _address,
-                    lines: 2,
-                    validator: (value) => _required(value, 'Alamat'),
-                  ),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _state.isSaving ? null : _save,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xff2d2d2d),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: CarePetStyle.card(color: CarePetColors.alabaster),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: 14),
+                        child: Text(
+                          'Profil pet owner',
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
-                      child: _state.isSaving
-                          ? const CircularProgressIndicator(color: Colors.white)
-                          : const Text('Simpan perubahan'),
                     ),
-                  ),
-                ],
+                    _field(
+                      'Nama lengkap',
+                      _name,
+                      validator: (value) => _required(value, 'Nama lengkap'),
+                    ),
+                    _field(
+                      'Email',
+                      _email,
+                      keyboard: TextInputType.emailAddress,
+                      validator: _validateEmail,
+                    ),
+                    _field(
+                      'Nomor WhatsApp',
+                      _whatsapp,
+                      keyboard: TextInputType.phone,
+                      validator: _validateWhatsapp,
+                    ),
+                    _field(
+                      'Alamat',
+                      _address,
+                      lines: 2,
+                      validator: (value) => _required(value, 'Alamat'),
+                    ),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _state.isSaving ? null : _save,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: CarePetColors.dusk,
+                        ),
+                        child: _state.isSaving
+                            ? const CircularProgressIndicator(
+                                color: CarePetColors.alabaster,
+                              )
+                            : const Text('Simpan perubahan'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -242,6 +257,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
   final _current = TextEditingController();
   final _newPassword = TextEditingController();
   final _confirmation = TextEditingController();
+  final _visible = <bool>[false, false, false];
 
   @override
   void dispose() {
@@ -280,10 +296,11 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _passwordField('Kata sandi lama', _current),
+            _passwordField('Kata sandi lama', _current, index: 0),
             _passwordField(
               'Kata sandi baru',
               _newPassword,
+              index: 1,
               validator: (value) => value == null || value.length < 8
                   ? 'Kata sandi baru minimal 8 karakter.'
                   : null,
@@ -291,6 +308,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
             _passwordField(
               'Konfirmasi kata sandi baru',
               _confirmation,
+              index: 2,
               validator: (value) => value != _newPassword.text
                   ? 'Konfirmasi kata sandi tidak sama.'
                   : null,
@@ -311,13 +329,27 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
   Widget _passwordField(
     String label,
     TextEditingController controller, {
+    required int index,
     String? Function(String?)? validator,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: TextFormField(
       controller: controller,
-      obscureText: true,
-      decoration: InputDecoration(labelText: label),
+      obscureText: !_visible[index],
+      decoration: InputDecoration(
+        labelText: label,
+        suffixIcon: IconButton(
+          tooltip: _visible[index]
+              ? 'Sembunyikan kata sandi'
+              : 'Tampilkan kata sandi',
+          onPressed: () => setState(() => _visible[index] = !_visible[index]),
+          icon: Icon(
+            _visible[index]
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
+          ),
+        ),
+      ),
       validator:
           validator ??
           (value) =>

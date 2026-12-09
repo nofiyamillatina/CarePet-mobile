@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/carepet_design.dart';
 import '../../domain/models/availability.dart';
 import '../../domain/models/booking.dart';
 import '../../domain/models/pet.dart';
@@ -240,15 +241,57 @@ class _BookingScreenState extends State<BookingScreen> {
             onRefresh: () => _state.load(refresh: true),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: const [
+              children: [
                 SizedBox(
                   height: 320,
                   child: Center(
                     child: Padding(
                       padding: EdgeInsets.all(24),
-                      child: Text(
-                        'Belum ada layanan yang dapat dipesan. Tarik layar ke bawah untuk mencoba lagi.',
-                        textAlign: TextAlign.center,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 76,
+                            height: 76,
+                            decoration: BoxDecoration(
+                              color: CarePetColors.denim.withValues(alpha: .2),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.calendar_month_outlined,
+                              size: 38,
+                              color: CarePetColors.dusk,
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          const Text(
+                            'Belum ada layanan tersedia',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                              color: CarePetColors.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Layanan yang bisa dipesan akan muncul di sini. Coba muat ulang beberapa saat lagi.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: CarePetColors.dusk,
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Tarik layar ke bawah untuk memperbarui.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: CarePetColors.denim,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -269,9 +312,47 @@ class _BookingScreenState extends State<BookingScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
         children: [
-          const Text(
-            'CarePet · Grooming & Penitipan',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [CarePetColors.prussian, CarePetColors.dusk],
+              ),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.calendar_month_rounded,
+                  color: CarePetColors.alabaster,
+                  size: 28,
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Rencanakan kunjungan',
+                        style: TextStyle(
+                          color: CarePetColors.alabaster,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'Grooming & penitipan',
+                        style: TextStyle(
+                          color: CarePetColors.alabaster,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 18),
           _sectionTitle('1. Hewan & layanan'),
@@ -348,17 +429,19 @@ class _BookingScreenState extends State<BookingScreen> {
             padding: EdgeInsets.only(top: 10, bottom: 16),
             child: Text(
               'Pembayaran dilakukan langsung di pet shop.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              style: TextStyle(fontSize: 12, color: CarePetColors.dusk),
             ),
           ),
           FilledButton(
             onPressed: _state.isSubmitting ? null : _submit,
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
-              backgroundColor: const Color(0xff2d2d2d),
+              backgroundColor: CarePetColors.dusk,
             ),
             child: _state.isSubmitting
-                ? const CircularProgressIndicator(color: Colors.white)
+                ? const CircularProgressIndicator(
+                    color: CarePetColors.alabaster,
+                  )
                 : const Text('Ajukan booking'),
           ),
         ],
@@ -482,7 +565,7 @@ class _BookingScreenState extends State<BookingScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xfff1f1f1),
+          color: CarePetColors.alabaster,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Column(
@@ -495,7 +578,7 @@ class _BookingScreenState extends State<BookingScreen> {
                   '${DateFormat('dd MMM', 'id_ID').format(night.date)}: ${night.availability.remaining} kandang tersisa${night.availability.remaining == 0 ? ' · Penuh' : ''}',
                   style: TextStyle(
                     color: night.availability.remaining == 0
-                        ? Colors.red.shade700
+                        ? CarePetColors.dusk
                         : null,
                     fontWeight: night.availability.remaining == 0
                         ? FontWeight.w600
@@ -507,7 +590,7 @@ class _BookingScreenState extends State<BookingScreen> {
             const SizedBox(height: 4),
             Text(
               '$nightCount malam · ketersediaan dicek untuk setiap malam.',
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
+              style: const TextStyle(fontSize: 12, color: CarePetColors.dusk),
             ),
           ],
         ),
@@ -523,7 +606,7 @@ class _Notice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: const Color(0xfff1f1f1),
+      color: CarePetColors.alabaster,
       borderRadius: BorderRadius.circular(10),
     ),
     child: Text(text, style: const TextStyle(fontSize: 12)),
@@ -606,7 +689,7 @@ class _BookingDetail extends StatelessWidget {
                   children: [
                     const Text(
                       'KODE BOOKING',
-                      style: TextStyle(fontSize: 11, color: Colors.black54),
+                      style: TextStyle(fontSize: 11, color: CarePetColors.dusk),
                     ),
                     Text(
                       bookingIds.isEmpty ? 'Belum tersedia' : '#$bookingIds',

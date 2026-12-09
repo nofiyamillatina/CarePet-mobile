@@ -7,15 +7,8 @@ import '../state/booking_history_controller.dart';
 import '../widgets/carepet_header.dart';
 
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({
-    super.key,
-    required this.selectedTab,
-    required this.onSelectTab,
-    this.refreshSignal = 0,
-  });
+  const HistoryScreen({super.key, this.refreshSignal = 0});
 
-  final int selectedTab;
-  final ValueChanged<int> onSelectTab;
   final int refreshSignal;
 
   @override
@@ -84,11 +77,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     animation: _state,
     builder: (context, _) => Column(
       children: [
-        CarePetHeader(
+        const CarePetHeader(
           title: 'Detail Booking',
           subtitle: 'Tarik untuk memperbarui status',
-          selectedTab: widget.selectedTab,
-          onSelectTab: widget.onSelectTab,
         ),
         Expanded(
           child: RefreshIndicator(onRefresh: _state.load, child: _body()),
@@ -200,7 +191,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
         if (_state.error != null)
           Padding(

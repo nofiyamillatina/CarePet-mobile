@@ -7,15 +7,8 @@ import '../state/home_controller.dart';
 import '../widgets/carepet_header.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({
-    super.key,
-    required this.selectedTab,
-    required this.onSelectTab,
-    required this.onBook,
-  });
+  const HomeScreen({super.key, required this.onBook});
 
-  final int selectedTab;
-  final ValueChanged<int> onSelectTab;
   final ValueChanged<String> onBook;
 
   @override
@@ -57,19 +50,17 @@ class _HomeScreenState extends State<HomeScreen> {
     animation: _state,
     builder: (context, _) => Column(
       children: [
-        CarePetHeader(
+        const CarePetHeader(
           eyebrow: 'Halo!',
           title: 'Selamat datang di CarePet',
           subtitle: 'Semua kebutuhan si manis, lebih terencana.',
-          selectedTab: widget.selectedTab,
-          onSelectTab: widget.onSelectTab,
         ),
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => _state.load(refresh: true),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
                 const Text(
                   'Pilih layanan',

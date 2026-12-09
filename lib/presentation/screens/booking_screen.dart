@@ -10,8 +10,14 @@ import '../widgets/carepet_header.dart';
 import 'pet_form_screen.dart';
 
 class BookingScreen extends StatefulWidget {
-  const BookingScreen({super.key, required this.selection});
+  const BookingScreen({
+    super.key,
+    required this.selection,
+    this.onViewHistory,
+  });
+
   final String selection;
+  final VoidCallback? onViewHistory;
 
   @override
   State<BookingScreen> createState() => _BookingScreenState();
@@ -223,23 +229,20 @@ class _BookingScreenState extends State<BookingScreen> {
         return _BookingDetailView(
           receipt: receipt,
           isBusy: _state.isSubmitting,
-          onBack: () => Navigator.of(context).pop(true),
-          onNewBooking: _state.returnToForm,
+          onBack: _state.returnToForm,
+          onViewHistory: widget.onViewHistory,
           onRefresh: _refreshBooking,
           onCancel: _cancelBooking,
         );
       }
-      return Scaffold(
-        body: Column(
-          children: [
-            CarePetHeader(
-              title: 'Ajukan booking',
-              subtitle: 'Grooming & penitipan',
-              onBack: () => Navigator.of(context).pop(false),
-            ),
-            Expanded(child: _body()),
-          ],
-        ),
+      return Column(
+        children: [
+          const CarePetHeader(
+            title: 'Ajukan booking',
+            subtitle: 'Grooming & penitipan',
+          ),
+          Expanded(child: _body()),
+        ],
       );
     },
   );
@@ -349,7 +352,7 @@ class _BookingScreenState extends State<BookingScreen> {
     return RefreshIndicator(
       onRefresh: () => _state.load(refresh: true),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           _sectionTitle('1. Hewan & layanan'),
           const SizedBox(height: 10),
@@ -780,15 +783,15 @@ class _BookingDetailView extends StatelessWidget {
     required this.receipt,
     required this.isBusy,
     required this.onBack,
-    required this.onNewBooking,
     required this.onRefresh,
     required this.onCancel,
+    this.onViewHistory,
   });
 
   final BookingReceipt receipt;
   final bool isBusy;
   final VoidCallback onBack;
-  final VoidCallback onNewBooking;
+  final VoidCallback? onViewHistory;
   final Future<void> Function() onRefresh;
   final VoidCallback onCancel;
 
@@ -829,20 +832,19 @@ class _BookingDetailView extends StatelessWidget {
     final adminNote = RegExp(r'\[Check-in\]\s*(.*)').firstMatch(condition)?.group(1);
     final rejectionReason = receipt.bookings.first.rejectionReason;
 
-    return Scaffold(
-      body: Column(
-        children: [
-          CarePetHeader(
-            title: 'Detail Booking',
-            subtitle: 'Tarik untuk memperbarui status',
-            onBack: onBack,
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: onRefresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+    return Column(
+      children: [
+        CarePetHeader(
+          title: 'Detail Booking',
+          subtitle: 'Tarik untuk memperbarui status',
+          onBack: onBack,
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: onRefresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                 children: [
                   Align(
                     alignment: Alignment.centerLeft,
@@ -1004,22 +1006,26 @@ class _BookingDetailView extends StatelessWidget {
                           : const Text('Batalkan booking'),
                     ),
                   ],
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: onBack,
-                    child: const Text('Lihat di Tab Booking'),
-                  ),
+                  if (onViewHistory != null) ...[
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () {
+                        onBack();
+                        onViewHistory?.call();
+                      },
+                      child: const Text('Lihat di Tab Riwayat'),
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   TextButton(
-                    onPressed: onNewBooking,
+                    onPressed: onBack,
                     child: const Text('Buat booking baru'),
                   ),
                 ],
               ),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }

@@ -8,14 +8,7 @@ import '../widgets/carepet_header.dart';
 import 'login_screen.dart';
 
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({
-    super.key,
-    required this.selectedTab,
-    required this.onSelectTab,
-  });
-
-  final int selectedTab;
-  final ValueChanged<int> onSelectTab;
+  const AccountScreen({super.key});
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -132,17 +125,15 @@ class _AccountScreenState extends State<AccountScreen> {
     animation: _state,
     builder: (context, _) => Column(
       children: [
-        CarePetHeader(
+        const CarePetHeader(
           title: 'Akun',
           subtitle: 'Kelola profil Anda',
-          selectedTab: widget.selectedTab,
-          onSelectTab: widget.onSelectTab,
         ),
         Expanded(
           child: _state.isLoading
               ? const Center(child: CircularProgressIndicator(strokeWidth: 2.2))
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                   children: [
                     Container(
                       padding: const EdgeInsets.all(18),

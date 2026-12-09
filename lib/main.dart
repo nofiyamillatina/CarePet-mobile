@@ -53,96 +53,101 @@ class _CarePetAppState extends State<CarePetApp> {
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       colorScheme: const ColorScheme.light(
-        primary: CarePetColors.dusk,
-        onPrimary: CarePetColors.alabaster,
-        secondary: CarePetColors.denim,
-        onSecondary: CarePetColors.ink,
-        surface: CarePetColors.alabaster,
+        primary: CarePetColors.ink,
+        onPrimary: CarePetColors.white,
+        secondary: CarePetColors.dusk,
+        onSecondary: CarePetColors.white,
+        surface: CarePetColors.white,
         onSurface: CarePetColors.ink,
-        error: CarePetColors.dusk,
-        onError: CarePetColors.alabaster,
+        error: Color(0xFFB91C1C),
+        onError: CarePetColors.white,
       ),
-      scaffoldBackgroundColor: CarePetColors.canvas,
+      scaffoldBackgroundColor: CarePetColors.alabaster,
       useMaterial3: true,
       appBarTheme: const AppBarTheme(
-        backgroundColor: CarePetColors.prussian,
-        foregroundColor: CarePetColors.alabaster,
+        backgroundColor: CarePetColors.ink,
+        foregroundColor: CarePetColors.white,
+        elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontSize: 20,
+          fontSize: 22,
           fontWeight: FontWeight.w700,
-          color: CarePetColors.alabaster,
+          color: CarePetColors.white,
         ),
       ),
-      navigationBarTheme: const NavigationBarThemeData(
-        backgroundColor: CarePetColors.prussian,
-        indicatorColor: CarePetColors.dusk,
-        iconTheme: WidgetStatePropertyAll(
-          IconThemeData(color: CarePetColors.alabaster),
-        ),
-        labelTextStyle: WidgetStatePropertyAll(
-          TextStyle(
-            color: CarePetColors.alabaster,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      cardTheme: const CardThemeData(
-        color: CarePetColors.alabaster,
-        surfaceTintColor: CarePetColors.alabaster,
+      cardTheme: CardThemeData(
+        color: CarePetColors.white,
+        surfaceTintColor: CarePetColors.white,
         elevation: 0,
         margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(CarePetStyle.cardRadius),
+          side: const BorderSide(color: CarePetColors.border),
+        ),
       ),
-      dividerTheme: DividerThemeData(
-        color: CarePetColors.denim.withValues(alpha: .35),
+      dividerTheme: const DividerThemeData(
+        color: CarePetColors.border,
       ),
       iconTheme: const IconThemeData(color: CarePetColors.dusk),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: CarePetColors.dusk,
-          foregroundColor: CarePetColors.alabaster,
-          minimumSize: const Size(0, 52),
+          backgroundColor: CarePetColors.ink,
+          foregroundColor: CarePetColors.white,
+          disabledBackgroundColor: CarePetColors.denim.withValues(alpha: .45),
+          disabledForegroundColor: CarePetColors.white,
+          minimumSize: const Size(0, 50),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(CarePetStyle.buttonRadius),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: CarePetColors.prussian,
-          side: const BorderSide(color: CarePetColors.denim),
+          backgroundColor: CarePetColors.white,
+          foregroundColor: CarePetColors.ink,
+          side: const BorderSide(color: CarePetColors.border),
           minimumSize: const Size(0, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(CarePetStyle.buttonRadius),
           ),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: CarePetColors.dusk,
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       snackBarTheme: const SnackBarThemeData(
-        backgroundColor: CarePetColors.prussian,
-        contentTextStyle: TextStyle(color: CarePetColors.alabaster),
+        backgroundColor: CarePetColors.ink,
+        contentTextStyle: TextStyle(color: CarePetColors.white),
       ),
-      dialogTheme: const DialogThemeData(
-        backgroundColor: CarePetColors.alabaster,
-        surfaceTintColor: CarePetColors.alabaster,
-        titleTextStyle: TextStyle(
-          color: CarePetColors.ink,
-          fontSize: 20,
-          fontWeight: FontWeight.w500,
+      dialogTheme: DialogThemeData(
+        backgroundColor: CarePetColors.white,
+        surfaceTintColor: CarePetColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(CarePetStyle.cardRadius),
         ),
-        contentTextStyle: TextStyle(color: CarePetColors.ink),
+        titleTextStyle: const TextStyle(
+          color: CarePetColors.ink,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
+        contentTextStyle: const TextStyle(color: CarePetColors.ink, height: 1.4),
       ),
       textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: CarePetColors.ink, height: 1.4),
-        bodyMedium: TextStyle(color: CarePetColors.ink, height: 1.4),
-        bodySmall: TextStyle(color: CarePetColors.dusk, height: 1.35),
+        bodyLarge: TextStyle(color: CarePetColors.ink, fontSize: 15, height: 1.4),
+        bodyMedium: TextStyle(color: CarePetColors.ink, fontSize: 14, height: 1.4),
+        bodySmall: TextStyle(color: CarePetColors.denim, fontSize: 12, height: 1.35),
         titleLarge: TextStyle(
           color: CarePetColors.ink,
           fontWeight: FontWeight.w700,
         ),
         titleMedium: TextStyle(
           color: CarePetColors.ink,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
         ),
         titleSmall: TextStyle(
           color: CarePetColors.ink,
@@ -152,29 +157,34 @@ class _CarePetAppState extends State<CarePetApp> {
           color: CarePetColors.ink,
           fontWeight: FontWeight.w600,
         ),
-        labelMedium: TextStyle(color: CarePetColors.dusk),
-        labelSmall: TextStyle(color: CarePetColors.dusk),
+        labelMedium: TextStyle(color: CarePetColors.denim),
+        labelSmall: TextStyle(color: CarePetColors.denim),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: CarePetColors.alabaster,
-        hintStyle: const TextStyle(color: CarePetColors.dusk),
-        labelStyle: const TextStyle(color: CarePetColors.dusk),
+        fillColor: CarePetColors.white,
+        hintStyle: const TextStyle(color: CarePetColors.denim, fontSize: 14),
+        labelStyle: const TextStyle(color: CarePetColors.denim, fontSize: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(
-            color: CarePetColors.denim.withValues(alpha: .55),
-          ),
+          borderRadius: BorderRadius.circular(CarePetStyle.inputRadius),
+          borderSide: const BorderSide(color: CarePetColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(
-            color: CarePetColors.denim.withValues(alpha: .55),
-          ),
+          borderRadius: BorderRadius.circular(CarePetStyle.inputRadius),
+          borderSide: const BorderSide(color: CarePetColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: CarePetColors.dusk, width: 2),
+          borderRadius: BorderRadius.circular(CarePetStyle.inputRadius),
+          borderSide: const BorderSide(color: CarePetColors.dusk, width: 1.6),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(CarePetStyle.inputRadius),
+          borderSide: const BorderSide(color: Color(0xFFB91C1C)),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(CarePetStyle.inputRadius),
+          borderSide: const BorderSide(color: Color(0xFFB91C1C), width: 1.6),
         ),
       ),
     ),

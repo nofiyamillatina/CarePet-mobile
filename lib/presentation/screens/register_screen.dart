@@ -64,34 +64,57 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 460),
               child: Container(
-                padding: const EdgeInsets.all(22),
-                decoration: CarePetStyle.card(color: CarePetColors.alabaster),
+                padding: const EdgeInsets.all(24),
+                decoration: CarePetStyle.card(),
                 child: Form(
                   key: _form,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const SizedBox(height: 8),
+                      Center(
+                        child: Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: CarePetColors.softCallout,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(
+                            Icons.pets,
+                            size: 30,
+                            color: CarePetColors.ink,
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 12),
-                      const Icon(Icons.pets, size: 42),
                       const Text(
                         'CarePet',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 34,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 32,
+                          fontWeight: FontWeight.w700,
+                          color: CarePetColors.ink,
                         ),
                       ),
                       const SizedBox(height: 4),
                       const Text(
                         'Daftar Akun',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 21, letterSpacing: 1),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: CarePetColors.dusk,
+                        ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       const Text(
                         'Buat akun untuk booking grooming dan penitipan hewan Anda.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: CarePetColors.dusk),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: CarePetColors.denim,
+                        ),
                       ),
                       const SizedBox(height: 22),
                       _field(
@@ -146,16 +169,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 10),
                       FilledButton(
                         onPressed: _state.isLoading ? null : _register,
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(50),
-                          backgroundColor: CarePetColors.dusk,
-                        ),
                         child: _state.isLoading
-                            ? const CircularProgressIndicator(
-                                color: CarePetColors.alabaster,
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: CarePetColors.white,
+                                ),
                               )
                             : const Text('Daftar akun'),
                       ),
+                      const SizedBox(height: 8),
                       TextButton(
                         onPressed: _state.isLoading
                             ? null
@@ -192,7 +217,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: CarePetColors.ink,
+          ),
+        ),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
@@ -210,6 +242,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       visible
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
+                      color: CarePetColors.denim,
                     ),
                   )
                 : null,
@@ -221,7 +254,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               helper,
-              style: const TextStyle(fontSize: 12, color: CarePetColors.dusk),
+              style: const TextStyle(fontSize: 12, color: CarePetColors.denim),
             ),
           ),
       ],

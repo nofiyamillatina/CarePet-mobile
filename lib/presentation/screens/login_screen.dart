@@ -70,50 +70,69 @@ class _LoginScreenState extends State<LoginScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 460),
               child: Container(
-                padding: const EdgeInsets.all(22),
-                decoration: CarePetStyle.card(color: CarePetColors.alabaster),
+                padding: const EdgeInsets.all(24),
+                decoration: CarePetStyle.card(),
                 child: Form(
                   key: _form,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 12),
                       Container(
                         alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.pets,
-                          size: 48,
-                          color: CarePetColors.dusk,
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: CarePetColors.softCallout,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Icon(
+                            Icons.pets,
+                            size: 34,
+                            color: CarePetColors.ink,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       const Text(
                         'CarePet',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 34,
+                          fontSize: 32,
                           fontWeight: FontWeight.w700,
+                          color: CarePetColors.ink,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       const Text(
                         'Perawatan Hewan Lebih Terencana',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 17,
-                          letterSpacing: .2,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
                           color: CarePetColors.dusk,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
                       const Text(
                         'Cek kuota grooming & penitipan. Ajukan booking tanpa menunggu chat.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: CarePetColors.dusk),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: CarePetColors.denim,
+                        ),
                       ),
-                      const SizedBox(height: 30),
-                      const Text('Email'),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 26),
+                      const Text(
+                        'Email',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: CarePetColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
                       TextFormField(
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
@@ -124,14 +143,21 @@ class _LoginScreenState extends State<LoginScreen> {
                             ? 'Masukkan email yang valid.'
                             : null,
                       ),
-                      const SizedBox(height: 22),
-                      const Text('Kata sandi'),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 18),
+                      const Text(
+                        'Kata sandi',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: CarePetColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
                       TextFormField(
                         controller: _password,
                         obscureText: !_passwordVisible,
                         decoration: InputDecoration(
-                          hintText: 'Kata sandi',
+                          hintText: 'Masukkan kata sandi',
                           suffixIcon: IconButton(
                             tooltip: _passwordVisible
                                 ? 'Sembunyikan kata sandi'
@@ -143,6 +169,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               _passwordVisible
                                   ? Icons.visibility_off_outlined
                                   : Icons.visibility_outlined,
+                              color: CarePetColors.denim,
                             ),
                           ),
                         ),
@@ -150,20 +177,21 @@ class _LoginScreenState extends State<LoginScreen> {
                             ? 'Kata sandi wajib diisi.'
                             : null,
                       ),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: 24),
                       FilledButton(
                         onPressed: _state.isLoading ? null : _login,
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(52),
-                          backgroundColor: CarePetColors.dusk,
-                        ),
                         child: _state.isLoading
-                            ? const CircularProgressIndicator(
-                                color: CarePetColors.alabaster,
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: CarePetColors.white,
+                                ),
                               )
                             : const Text('Masuk ke CarePet'),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       TextButton(
                         onPressed: _state.isLoading
                             ? null

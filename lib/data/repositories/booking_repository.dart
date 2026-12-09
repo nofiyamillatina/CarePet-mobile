@@ -163,19 +163,52 @@ class BookingRepository {
   BookingRecord _mapBooking(Map<String, dynamic> json) => BookingRecord(
     id: int.tryParse('${json['id']}'),
     status: json['status']?.toString() ?? 'In Progress',
+    bookingCode: json['booking_code']?.toString() ?? '',
     animalConditionReason: json['animal_condition_reason']?.toString() ?? '',
     rejectionReason: json['rejection_reason']?.toString() ?? '',
   );
 
-  Future<void> refreshDetails(BookingReceipt receipt) async {
-    throw const AppException(
-      'Backend belum menyediakan endpoint detail booking.',
+  Future<BookingReceipt> refreshDetails(BookingReceipt receipt) async {
+    final response = await _api.get('/queues', authenticated: true);
+    final raw = response is Map ? response['data'] : null;
+    if (raw is! List) {
+      throw const AppException(
+        'Format status booking dari server tidak dikenali.',
+      );
+    }
+    final byId = <int, BookingRecord>{};
+    for (final item in raw.whereType<Map>()) {
+      final mapped = _mapBooking(Map<String, dynamic>.from(item));
+      if (mapped.id != null) byId[mapped.id!] = mapped;
+    }
+    final updatedBookings = receipt.bookings
+        .map((booking) => booking.id != null && byId.containsKey(booking.id)
+            ? byId[booking.id!]!
+            : booking)
+        .toList(growable: false);
+    return BookingReceipt(
+      pet: receipt.pet,
+      mode: receipt.mode,
+      bookings: updatedBookings,
+      groomingDate: receipt.groomingDate,
+      groomingTime: receipt.groomingTime,
+      boardingStart: receipt.boardingStart,
+      boardingEnd: receipt.boardingEnd,
+      condition: receipt.condition,
     );
   }
 
-  Future<void> cancel(BookingReceipt receipt) async {
-    throw const AppException(
-      'Backend belum menyediakan endpoint pembatalan booking oleh pet owner.',
-    );
+  Future<BookingReceipt> cancel(BookingReceipt receipt) async {
+    for (final booking in receipt.bookings) {
+      if (booking.id != null) {
+        await _api.patch(
+          '/queues/${booking.id}/cancel',
+          const {},
+          authenticated: true,
+        );
+      }
+    }
+    CatalogRepository.invalidateAvailability();
+    return refreshDetails(receipt);
   }
 }

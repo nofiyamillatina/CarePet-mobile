@@ -168,20 +168,33 @@ class BookingController extends ChangeNotifier {
 
   Future<void> refreshBookingDetails() async {
     if (receipt == null) return;
+    error = null;
     try {
-      await _bookingRepository.refreshDetails(receipt!);
+      receipt = await _bookingRepository.refreshDetails(receipt!);
     } on AppException catch (exception) {
       error = exception.message;
-      notifyListeners();
+    } catch (_) {
+      error = 'Gagal memperbarui status booking.';
     }
+    notifyListeners();
   }
 
-  Future<void> cancelBooking() async {
-    if (receipt == null) return;
+  Future<bool> cancelBooking() async {
+    if (receipt == null) return false;
+    error = null;
+    isSubmitting = true;
+    notifyListeners();
     try {
-      await _bookingRepository.cancel(receipt!);
+      receipt = await _bookingRepository.cancel(receipt!);
+      return true;
     } on AppException catch (exception) {
       error = exception.message;
+      return false;
+    } catch (_) {
+      error = 'Pembatalan gagal diproses. Coba lagi.';
+      return false;
+    } finally {
+      isSubmitting = false;
       notifyListeners();
     }
   }

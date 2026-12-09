@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/carepet_design.dart';
 import '../../domain/models/pet.dart';
 import '../state/pet_form_controller.dart';
+import '../widgets/carepet_header.dart';
 
 class PetFormScreen extends StatefulWidget {
   const PetFormScreen({super.key, this.pet});
@@ -47,8 +48,9 @@ class _PetFormScreenState extends State<PetFormScreen> {
     if (pet != null) {
       Navigator.pop(context, pet);
     } else if (_state.error != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(_state.error!)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_state.error!)));
     }
   }
 
@@ -56,95 +58,92 @@ class _PetFormScreenState extends State<PetFormScreen> {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _state,
     builder: (context, _) => Scaffold(
-      appBar: AppBar(title: const Text('Isi data hewan')),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              Container(
-                padding: const EdgeInsets.all(18),
-                margin: const EdgeInsets.only(bottom: 18),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [CarePetColors.prussian, CarePetColors.dusk],
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.pets, size: 32, color: CarePetColors.alabaster),
-                    SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        'Kenali teman berbulu Anda',
-                        style: TextStyle(
-                          color: CarePetColors.alabaster,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _field(
-                'Nama hewan *',
-                _name,
-                validator: (value) => _required(value, 'Nama hewan'),
-                field: 'name',
-              ),
-              _field(
-                'Jenis hewan *',
-                _species,
-                hint: 'Contoh: Kucing atau Anjing',
-                validator: (value) => _required(value, 'Jenis hewan'),
-                field: 'species',
-              ),
-              _field('Ras', _breed, field: 'breed'),
-              _field(
-                'Umur (tahun)',
-                _age,
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) return null;
-                  final age = int.tryParse(value.trim());
-                  return age == null || age < 0
-                      ? 'Umur harus berupa angka bulat minimal 0.'
-                      : null;
-                },
-                field: 'age',
-              ),
-              _field(
-                'Alergi / catatan khusus',
-                _notes,
-                maxLines: 4,
-                field: 'special_notes',
-              ),
-              if (widget.pet != null)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    'Catatan khusus kosong tidak dikirim saat edit karena aturan validasi API saat ini.',
-                    style: TextStyle(fontSize: 12, color: CarePetColors.dusk),
-                  ),
-                ),
-              FilledButton(
-                onPressed: _state.isSaving ? null : _save,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                  backgroundColor: CarePetColors.dusk,
-                ),
-                child: _state.isSaving
-                    ? const CircularProgressIndicator(
-                        color: CarePetColors.alabaster,
-                      )
-                    : const Text('Simpan'),
-              ),
-            ],
+      body: Column(
+        children: [
+          CarePetHeader(
+            title: 'Isi data hewan',
+            subtitle: 'Kenali teman berbulu Anda',
+            onBack: () => Navigator.of(context).pop(),
           ),
-        ),
+          Expanded(
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: CarePetStyle.card(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _field(
+                          'Nama hewan *',
+                          _name,
+                          validator: (value) =>
+                              _required(value, 'Nama hewan'),
+                          field: 'name',
+                        ),
+                        _field(
+                          'Jenis hewan *',
+                          _species,
+                          hint: 'Contoh: Kucing atau Anjing',
+                          validator: (value) =>
+                              _required(value, 'Jenis hewan'),
+                          field: 'species',
+                        ),
+                        _field(
+                          'Ras',
+                          _breed,
+                          hint: 'Opsional (misal: Persia, Golden Retriever)',
+                          field: 'breed',
+                        ),
+                        _field(
+                          'Umur (tahun)',
+                          _age,
+                          hint: 'Opsional',
+                          keyboardType: TextInputType.number,
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return null;
+                            }
+                            final age = int.tryParse(value.trim());
+                            return age == null || age < 0
+                                ? 'Umur harus berupa angka bulat minimal 0.'
+                                : null;
+                          },
+                          field: 'age',
+                        ),
+                        _field(
+                          'Alergi / catatan khusus',
+                          _notes,
+                          hint: 'Misal: kulit sensitif / alergi pewangi',
+                          maxLines: 3,
+                          field: 'special_notes',
+                          isLast: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  FilledButton(
+                    onPressed: _state.isSaving ? null : _save,
+                    child: _state.isSaving
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              color: CarePetColors.white,
+                            ),
+                          )
+                        : const Text('Simpan'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     ),
   );
@@ -160,12 +159,20 @@ class _PetFormScreenState extends State<PetFormScreen> {
     TextInputType? keyboardType,
     String? Function(String?)? validator,
     String? field,
+    bool isLast = false,
   }) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
+    padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: CarePetColors.ink,
+          ),
+        ),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,

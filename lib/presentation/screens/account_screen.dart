@@ -4,10 +4,19 @@ import '../../core/carepet_design.dart';
 import '../../core/session/session_events.dart';
 import '../../domain/models/pet_owner_profile.dart';
 import '../state/account_controller.dart';
+import '../widgets/carepet_header.dart';
 import 'login_screen.dart';
 
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key});
+  const AccountScreen({
+    super.key,
+    required this.selectedTab,
+    required this.onSelectTab,
+  });
+
+  final int selectedTab;
+  final ValueChanged<int> onSelectTab;
+
   @override
   State<AccountScreen> createState() => _AccountScreenState();
 }
@@ -19,6 +28,7 @@ class _AccountScreenState extends State<AccountScreen> {
   final _email = TextEditingController();
   final _whatsapp = TextEditingController();
   final _address = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -115,109 +125,102 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   void _showMessage(String message) =>
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _state,
-    builder: (context, _) {
-      if (_state.isLoading) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
-      }
-      return Scaffold(
-        appBar: AppBar(title: const Text('Akun')),
-        body: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const Text(
-              'Kelola profil Anda',
-              style: TextStyle(color: CarePetColors.dusk),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'API pembaruan profil belum tersedia; perubahan profil disimpan di perangkat ini.',
-              style: TextStyle(fontSize: 12, color: CarePetColors.dusk),
-            ),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: CarePetStyle.card(color: CarePetColors.alabaster),
-              child: Form(
-                key: _formKey,
-                child: Column(
+    builder: (context, _) => Column(
+      children: [
+        CarePetHeader(
+          title: 'Akun',
+          subtitle: 'Kelola profil Anda',
+          selectedTab: widget.selectedTab,
+          onSelectTab: widget.onSelectTab,
+        ),
+        Expanded(
+          child: _state.isLoading
+              ? const Center(child: CircularProgressIndicator(strokeWidth: 2.2))
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
                   children: [
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: EdgeInsets.only(bottom: 14),
-                        child: Text(
-                          'Profil pet owner',
-                          style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w700,
-                          ),
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: CarePetStyle.card(),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Text(
+                              'Profil pet owner',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                color: CarePetColors.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            _field(
+                              'Nama lengkap',
+                              _name,
+                              validator: (value) =>
+                                  _required(value, 'Nama lengkap'),
+                            ),
+                            _field(
+                              'Email',
+                              _email,
+                              keyboard: TextInputType.emailAddress,
+                              validator: _validateEmail,
+                            ),
+                            _field(
+                              'Nomor WhatsApp',
+                              _whatsapp,
+                              keyboard: TextInputType.phone,
+                              validator: _validateWhatsapp,
+                            ),
+                            _field(
+                              'Alamat',
+                              _address,
+                              lines: 2,
+                              validator: (value) => _required(value, 'Alamat'),
+                            ),
+                            const SizedBox(height: 4),
+                            FilledButton(
+                              onPressed: _state.isSaving ? null : _save,
+                              child: _state.isSaving
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.2,
+                                        color: CarePetColors.white,
+                                      ),
+                                    )
+                                  : const Text('Simpan perubahan'),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    _field(
-                      'Nama lengkap',
-                      _name,
-                      validator: (value) => _required(value, 'Nama lengkap'),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      onPressed: _showChangePassword,
+                      child: const Text('Ubah kata sandi'),
                     ),
-                    _field(
-                      'Email',
-                      _email,
-                      keyboard: TextInputType.emailAddress,
-                      validator: _validateEmail,
-                    ),
-                    _field(
-                      'Nomor WhatsApp',
-                      _whatsapp,
-                      keyboard: TextInputType.phone,
-                      validator: _validateWhatsapp,
-                    ),
-                    _field(
-                      'Alamat',
-                      _address,
-                      lines: 2,
-                      validator: (value) => _required(value, 'Alamat'),
-                    ),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: _state.isSaving ? null : _save,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: CarePetColors.dusk,
-                        ),
-                        child: _state.isSaving
-                            ? const CircularProgressIndicator(
-                                color: CarePetColors.alabaster,
-                              )
-                            : const Text('Simpan perubahan'),
-                      ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: _state.isLoggingOut ? null : _confirmLogout,
+                      icon: const Icon(Icons.logout, size: 18),
+                      label: _state.isLoggingOut
+                          ? const Text('Sedang keluar…')
+                          : const Text('Keluar dari akun'),
                     ),
                   ],
                 ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: _showChangePassword,
-              child: const Text('Ubah kata sandi'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _state.isLoggingOut ? null : _confirmLogout,
-              icon: const Icon(Icons.logout),
-              label: _state.isLoggingOut
-                  ? const Text('Sedang keluar…')
-                  : const Text('Keluar dari akun'),
-            ),
-          ],
         ),
-      );
-    },
+      ],
+    ),
   );
 
   Widget _field(
@@ -231,7 +234,14 @@ class _AccountScreenState extends State<AccountScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: CarePetColors.ink,
+          ),
+        ),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
@@ -248,6 +258,7 @@ class _AccountScreenState extends State<AccountScreen> {
 class _ChangePasswordDialog extends StatefulWidget {
   const _ChangePasswordDialog({required this.controller});
   final AccountController controller;
+
   @override
   State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
 }
@@ -347,6 +358,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
             _visible[index]
                 ? Icons.visibility_off_outlined
                 : Icons.visibility_outlined,
+            color: CarePetColors.denim,
           ),
         ),
       ),

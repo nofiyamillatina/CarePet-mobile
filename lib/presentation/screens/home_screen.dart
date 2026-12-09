@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/carepet_design.dart';
 import '../../domain/models/availability.dart';
 import '../state/home_controller.dart';
+import '../widgets/carepet_header.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.onBook});
+  const HomeScreen({
+    super.key,
+    required this.selectedTab,
+    required this.onSelectTab,
+    required this.onBook,
+  });
+
+  final int selectedTab;
+  final ValueChanged<int> onSelectTab;
   final ValueChanged<String> onBook;
 
   @override
@@ -45,173 +55,161 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _state,
-    builder: (context, _) => RefreshIndicator(
-      onRefresh: () => _state.load(refresh: true),
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Container(
-            margin: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [CarePetColors.prussian, CarePetColors.dusk],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: CarePetColors.ink.withValues(alpha: .16),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Row(
+    builder: (context, _) => Column(
+      children: [
+        CarePetHeader(
+          eyebrow: 'Halo!',
+          title: 'Selamat datang di CarePet',
+          subtitle: 'Semua kebutuhan si manis, lebih terencana.',
+          selectedTab: widget.selectedTab,
+          onSelectTab: widget.onSelectTab,
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => _state.load(refresh: true),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                const Text(
+                  'Pilih layanan',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                    color: CarePetColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (_state.isLoading && _state.services.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 48),
+                    child: Center(
+                      child: CircularProgressIndicator(strokeWidth: 2.2),
+                    ),
+                  )
+                else if (_state.error != null && _state.services.isEmpty)
+                  _stateCard(
+                    icon: Icons.cloud_off_outlined,
+                    title: 'Layanan belum dapat dimuat',
+                    message: _state.error!,
+                    onRetry: () => _state.load(refresh: true),
+                  )
+                else if (_state.services.isEmpty)
+                  _stateCard(
+                    icon: Icons.pets_outlined,
+                    title: 'Layanan belum tersedia',
+                    message: 'Belum ada layanan yang aktif saat ini.',
+                    onRetry: () => _state.load(refresh: true),
+                  )
+                else ...[
+                  _serviceCard(
+                    title: 'Grooming',
+                    description: 'Mandi, pengeringan, dan perawatan bulu.',
+                    extra:
+                        'Maksimal ${_state.serviceOfType('grooming')?.capacity ?? 0} hewan per sesi.',
+                    icon: Icons.content_cut_rounded,
+                    selected: _state.selectedService == 'grooming',
+                    onTap: () => _choose('grooming'),
+                  ),
+                  const SizedBox(height: 10),
+                  _serviceCard(
+                    title: 'Penitipan',
+                    description: 'Tempat menginap untuk hewan kesayangan.',
+                    extra:
+                        'Kapasitas maksimal ${_state.serviceOfType('boarding')?.capacity ?? 0} kandang per malam.',
+                    icon: Icons.hotel_outlined,
+                    selected: _state.selectedService == 'boarding',
+                    onTap: () => _choose('boarding'),
+                  ),
+                  const SizedBox(height: 10),
+                  _serviceCard(
+                    title: 'Grooming + Penitipan',
+                    description:
+                        'Dua layanan dalam satu pemesanan. Cek slot jam dan kandang sekaligus.',
+                    extra: 'Jadwal kedua layanan perlu tersedia.',
+                    icon: Icons.auto_awesome_outlined,
+                    selected: _state.selectedService == 'combo',
+                    onTap: () => _choose('combo'),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
                     children: [
-                      Text(
-                        'Halo!',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: CarePetColors.alabaster.withValues(alpha: .8),
-                          fontWeight: FontWeight.w600,
+                      const Expanded(
+                        child: Text(
+                          'Cek kuota mandiri',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: CarePetColors.ink,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 5),
-                      const Text(
-                        'Selamat datang di CarePet',
-                        style: TextStyle(
-                          fontSize: 22,
-                          height: 1.2,
-                          color: CarePetColors.alabaster,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Semua kebutuhan si manis, lebih terencana.',
-                        style: TextStyle(
-                          color: CarePetColors.alabaster.withValues(alpha: .85),
-                          fontSize: 13,
+                      InkWell(
+                        onTap: _pickDate,
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: CarePetColors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: CarePetColors.border),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.calendar_month_outlined,
+                                size: 16,
+                                color: CarePetColors.dusk,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                DateFormat(
+                                  'dd MMM yyyy',
+                                  'id_ID',
+                                ).format(_state.selectedDate),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: CarePetColors.ink,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                Container(
-                  width: 58,
-                  height: 58,
-                  decoration: BoxDecoration(
-                    color: CarePetColors.denim.withValues(alpha: .35),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.pets,
-                    color: CarePetColors.alabaster,
-                    size: 30,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Pilih layanan',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (_state.isLoading && _state.services.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-            )
-          else if (_state.error != null)
-            _errorCard(_state.error!)
-          else if (_state.services.isEmpty)
-            _errorCard('Layanan belum tersedia saat ini.')
-          else ...[
-            _serviceCard(
-              title: 'Grooming',
-              description: 'Mandi, pengeringan, dan perawatan bulu.',
-              extra:
-                  'Maksimal ${_state.serviceOfType('grooming')?.capacity ?? 0} hewan per sesi.',
-              onTap: () => _choose('grooming'),
-            ),
-            _serviceCard(
-              title: 'Penitipan',
-              description: 'Tempat menginap untuk hewan kesayangan.',
-              extra:
-                  'Kapasitas maksimal ${_state.serviceOfType('boarding')?.capacity ?? 0} kandang per malam.',
-              onTap: () => _choose('boarding'),
-            ),
-            _serviceCard(
-              title: 'Grooming + Penitipan',
-              description: 'Dua layanan dalam satu pemesanan. Cek slot jam dan kandang sekaligus.',
-              extra: 'Jadwal kedua layanan perlu tersedia.',
-              onTap: () => _choose('combo'),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Cek kuota mandiri',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  const SizedBox(height: 10),
+                  if (_state.selectedService == 'grooming' ||
+                      _state.selectedService == 'combo')
+                    _availabilityTile(
+                      future: _state.availabilityFor('grooming'),
+                      serviceType: 'grooming',
                     ),
-                  ),
-                  TextButton.icon(
-                    onPressed: _pickDate,
-                    icon: const Icon(Icons.calendar_month),
-                    label: Text(
-                      '${_state.selectedDate.day}/${_state.selectedDate.month}/${_state.selectedDate.year}',
+                  if (_state.selectedService == 'boarding' ||
+                      _state.selectedService == 'combo') ...[
+                    if (_state.selectedService == 'combo')
+                      const SizedBox(height: 10),
+                    _availabilityTile(
+                      future: _state.availabilityFor('boarding'),
+                      serviceType: 'boarding',
                     ),
+                  ],
+                  const SizedBox(height: 22),
+                  FilledButton(
+                    onPressed: () => widget.onBook(_state.selectedService),
+                    child: const Text('Cek Jadwal & Booking'),
                   ),
                 ],
-              ),
+              ],
             ),
-            if (_state.selectedService == 'grooming' ||
-                _state.selectedService == 'combo')
-              _availabilityTile(
-                future: _state.availabilityFor('grooming'),
-                serviceType: 'grooming',
-              ),
-            if (_state.selectedService == 'boarding' ||
-                _state.selectedService == 'combo')
-              _availabilityTile(
-                future: _state.availabilityFor('boarding'),
-                serviceType: 'boarding',
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-              child: FilledButton(
-                onPressed: () => widget.onBook(_state.selectedService),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                  backgroundColor: CarePetColors.dusk,
-                ),
-                child: const Text('Cek Jadwal & Booking'),
-              ),
-            ),
-          ],
-        ],
-      ),
+          ),
+        ),
+      ],
     ),
   );
 
@@ -219,16 +217,15 @@ class _HomeScreenState extends State<HomeScreen> {
     required String title,
     required String description,
     required String extra,
+    required IconData icon,
+    required bool selected,
     required VoidCallback onTap,
-  }) => Card(
-    color: CarePetColors.alabaster,
-    margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
-      side: BorderSide(color: CarePetColors.denim.withValues(alpha: .3)),
+  }) => Container(
+    decoration: CarePetStyle.card(
+      borderColor: selected ? CarePetColors.dusk : CarePetColors.border,
     ),
     child: InkWell(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(CarePetStyle.cardRadius),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -238,14 +235,14 @@ class _HomeScreenState extends State<HomeScreen> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: CarePetColors.denim.withValues(alpha: .18),
-                borderRadius: BorderRadius.circular(15),
+                color: selected
+                    ? CarePetColors.dusk
+                    : CarePetColors.softCallout,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
-                title.contains('Penitipan')
-                    ? Icons.hotel_outlined
-                    : Icons.content_cut_rounded,
-                color: CarePetColors.dusk,
+                icon,
+                color: selected ? CarePetColors.white : CarePetColors.dusk,
               ),
             ),
             const SizedBox(width: 14),
@@ -256,21 +253,25 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                       fontSize: 16,
+                      color: CarePetColors.ink,
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 4),
                   Text(
                     description,
-                    style: const TextStyle(color: CarePetColors.dusk),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: CarePetColors.dusk,
+                    ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 4),
                   Text(
                     extra,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: CarePetColors.dusk,
+                      color: CarePetColors.denim,
                     ),
                   ),
                 ],
@@ -283,10 +284,40 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   );
 
-  Widget _errorCard(String message) => Padding(
-    padding: const EdgeInsets.all(20),
-    child: Card(
-      child: Padding(padding: const EdgeInsets.all(16), child: Text(message)),
+  Widget _stateCard({
+    required IconData icon,
+    required String title,
+    required String message,
+    required VoidCallback onRetry,
+  }) => Container(
+    padding: const EdgeInsets.all(24),
+    decoration: CarePetStyle.card(),
+    child: Column(
+      children: [
+        Icon(icon, size: 44, color: CarePetColors.denim),
+        const SizedBox(height: 12),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: CarePetColors.ink,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 13, color: CarePetColors.denim),
+        ),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh, size: 18),
+          label: const Text('Coba lagi'),
+        ),
+      ],
     ),
   );
 
@@ -298,52 +329,90 @@ class _HomeScreenState extends State<HomeScreen> {
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
         return const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          padding: EdgeInsets.symmetric(vertical: 8),
           child: LinearProgressIndicator(),
         );
       }
       if (snapshot.hasError) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          child: Text(snapshot.error.toString()),
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: CarePetStyle.callout(),
+          child: Text(
+            snapshot.error.toString(),
+            style: const TextStyle(fontSize: 13, color: CarePetColors.ink),
+          ),
         );
       }
       final data = snapshot.data;
       if (data == null) return const SizedBox.shrink();
       if (serviceType == 'boarding') {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: CarePetStyle.callout(),
           child: Text(
             'Penitipan · ${data.remaining} dari ${data.capacity} kandang tersisa untuk tanggal yang dipilih.',
-            style: const TextStyle(fontSize: 13),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: CarePetColors.ink,
+            ),
           ),
         );
       }
       if (data.groomingSlots.isEmpty) {
-        return const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20),
-          child: Text('Belum ada sesi grooming tersedia.'),
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: CarePetStyle.callout(),
+          child: const Text(
+            'Belum ada sesi grooming tersedia.',
+            style: TextStyle(fontSize: 13, color: CarePetColors.ink),
+          ),
         );
       }
       final free = data.groomingSlots.where((slot) => slot.available).length;
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: CarePetStyle.card(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Grooming · $free sesi masih tersedia dari ${data.groomingSlots.length} sesi.',
-              style: const TextStyle(fontSize: 13),
+              'Grooming · $free sesi tersedia dari ${data.groomingSlots.length} sesi.',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: CarePetColors.ink,
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: data.groomingSlots
                   .map(
-                    (slot) => Chip(
-                      label: Text(
+                    (slot) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: slot.available
+                            ? CarePetColors.softCallout
+                            : CarePetColors.disabledSlot,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
                         '${slot.time} · ${slot.available ? '${slot.remaining} slot' : 'Penuh'}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: slot.available
+                              ? CarePetColors.ink
+                              : CarePetColors.denim,
+                        ),
                       ),
                     ),
                   )

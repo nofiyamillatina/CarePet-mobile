@@ -421,17 +421,7 @@ class _BookingScreenState extends State<BookingScreen> {
               hintText: 'Contoh: Kulit sensitif, alergi terhadap pewangi.',
             ),
           ),
-          const SizedBox(height: 14),
-          const _Notice(
-            text: 'Kuota diperiksa kembali saat pengajuan. Jika salah satu jadwal penuh, pilih jadwal lain.',
-          ),
-          const Padding(
-            padding: EdgeInsets.only(top: 10, bottom: 16),
-            child: Text(
-              'Pembayaran dilakukan langsung di pet shop.',
-              style: TextStyle(fontSize: 12, color: CarePetColors.dusk),
-            ),
-          ),
+          const SizedBox(height: 16),
           FilledButton(
             onPressed: _state.isSubmitting ? null : _submit,
             style: FilledButton.styleFrom(
@@ -524,27 +514,35 @@ class _BookingScreenState extends State<BookingScreen> {
       if (snapshot.hasError) return Text(snapshot.error.toString());
       final slots = snapshot.data?.groomingSlots ?? const <GroomingSlot>[];
       if (slots.isEmpty) return const Text('Tidak ada sesi pada tanggal ini.');
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: slots.map((slot) {
-          return ChoiceChip(
-            label: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(slot.time.replaceAll(':', '.')),
-                Text(
-                  slot.available ? '${slot.remaining} slot' : 'Penuh',
-                  style: const TextStyle(fontSize: 11),
-                ),
-              ],
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 520
+              ? 4
+              : constraints.maxWidth >= 350
+              ? 3
+              : 2;
+          return GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: slots.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              mainAxisExtent: 78,
             ),
-            selected: _state.selectedTime == slot.time,
-            onSelected: slot.available
-                ? (_) => _state.selectTime(slot.time)
-                : null,
+            itemBuilder: (context, index) {
+              final slot = slots[index];
+              return _GroomingSlotCard(
+                slot: slot,
+                selected: _state.selectedTime == slot.time,
+                onTap: slot.available
+                    ? () => _state.selectTime(slot.time)
+                    : null,
+              );
+            },
           );
-        }).toList(),
+        },
       );
     },
   );
@@ -597,6 +595,88 @@ class _BookingScreenState extends State<BookingScreen> {
       );
     },
   );
+}
+
+class _GroomingSlotCard extends StatelessWidget {
+  const _GroomingSlotCard({
+    required this.slot,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final GroomingSlot slot;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = !slot.available;
+    final background = disabled
+        ? CarePetColors.canvas
+        : selected
+        ? CarePetColors.dusk
+        : CarePetColors.alabaster;
+    final foreground = disabled
+        ? CarePetColors.dusk.withValues(alpha: .6)
+        : selected
+        ? CarePetColors.alabaster
+        : CarePetColors.ink;
+    final borderColor = disabled
+        ? CarePetColors.denim.withValues(alpha: .25)
+        : selected
+        ? CarePetColors.prussian
+        : CarePetColors.denim.withValues(alpha: .55);
+    final availability = disabled
+        ? 'Penuh'
+        : '${slot.remaining} slot tersedia';
+
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: borderColor,
+              width: selected ? 1.8 : 1,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                slot.time,
+                style: TextStyle(
+                  color: foreground,
+                  fontSize: 17,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                availability,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: foreground,
+                  fontSize: 11,
+                  height: 1.1,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Notice extends StatelessWidget {

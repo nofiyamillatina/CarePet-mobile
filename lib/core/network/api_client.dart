@@ -11,7 +11,7 @@ class ApiClient {
     http.Client? client,
     TokenStorage? tokenStorage,
     SessionEvents? sessionEvents,
-    this.baseUrl = 'http://192.168.0.110:8000/api/v1',
+    this.baseUrl = 'https://carepet.ethiodeploy.app/api/v1',
   }) : _client = client ?? http.Client(),
        _tokenStorage = tokenStorage ?? TokenStorage(),
        _sessionEvents = sessionEvents ?? SessionEvents.instance;

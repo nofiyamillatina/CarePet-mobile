@@ -9,15 +9,22 @@ import '../state/booking_controller.dart';
 import '../widgets/carepet_header.dart';
 import 'pet_form_screen.dart';
 
+typedef BookingDetailStateChanged = void Function(
+  bool visible,
+  VoidCallback? onBack,
+);
+
 class BookingScreen extends StatefulWidget {
   const BookingScreen({
     super.key,
     required this.selection,
     this.onViewHistory,
+    this.onDetailStateChanged,
   });
 
   final String selection;
   final VoidCallback? onViewHistory;
+  final BookingDetailStateChanged? onDetailStateChanged;
 
   @override
   State<BookingScreen> createState() => _BookingScreenState();
@@ -177,9 +184,22 @@ class _BookingScreenState extends State<BookingScreen> {
 
   Future<void> _submit() async {
     final receipt = await _state.submit(condition: _condition.text);
+    if (receipt != null) _notifyDetailState(true);
     if (receipt == null && mounted && _state.error != null) {
       _showMessage(_state.error!);
     }
+  }
+
+  void _returnToForm() {
+    _state.returnToForm();
+    _notifyDetailState(false);
+  }
+
+  void _notifyDetailState(bool visible) {
+    widget.onDetailStateChanged?.call(
+      visible,
+      visible ? _returnToForm : null,
+    );
   }
 
   Future<void> _refreshBooking() async {
@@ -229,7 +249,7 @@ class _BookingScreenState extends State<BookingScreen> {
         return _BookingDetailView(
           receipt: receipt,
           isBusy: _state.isSubmitting,
-          onBack: _state.returnToForm,
+          onBack: _returnToForm,
           onViewHistory: widget.onViewHistory,
           onRefresh: _refreshBooking,
           onCancel: _cancelBooking,
@@ -241,6 +261,22 @@ class _BookingScreenState extends State<BookingScreen> {
             title: 'Ajukan booking',
             subtitle: 'Grooming & penitipan',
           ),
+          if (widget.onViewHistory != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 16, 0),
+                child: TextButton.icon(
+                  onPressed: widget.onViewHistory,
+                  icon: const Icon(Icons.history_rounded, size: 18),
+                  label: const Text('Riwayat booking'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: CarePetColors.dusk,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ),
+            ),
           Expanded(child: _body()),
         ],
       );
@@ -1013,7 +1049,7 @@ class _BookingDetailView extends StatelessWidget {
                         onBack();
                         onViewHistory?.call();
                       },
-                      child: const Text('Lihat di Tab Riwayat'),
+                      child: const Text('Lihat Riwayat Booking'),
                     ),
                   ],
                   const SizedBox(height: 8),

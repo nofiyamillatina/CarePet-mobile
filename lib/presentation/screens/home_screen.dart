@@ -1,48 +1,47 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-
 import '../../core/carepet_design.dart';
-import '../../domain/models/availability.dart';
 import '../state/home_controller.dart';
 import '../widgets/carepet_header.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.onBook});
+  const HomeScreen({super.key, required this.onBook, this.controller});
 
   final ValueChanged<String> onBook;
+  final HomeController? controller;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final _state = HomeController();
+  late final HomeController _state;
+  late final bool _ownsController;
 
   @override
   void initState() {
     super.initState();
-    _state.load();
+    _ownsController = widget.controller == null;
+    _state = widget.controller ?? HomeController();
+    if (_ownsController) _state.load();
   }
 
   @override
   void dispose() {
-    _state.dispose();
+    if (_ownsController) _state.dispose();
     super.dispose();
   }
 
-  Future<void> _pickDate() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _state.selectedDate,
-      firstDate: DateUtils.dateOnly(DateTime.now()),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-    );
-    if (date != null) _state.selectDate(date);
-  }
+  void _choose(String mode) => _state.selectService(mode);
 
-  void _choose(String mode) {
-    _state.selectService(mode);
-    widget.onBook(mode);
+  void _continueToBooking() {
+    final selected = _state.selectedService;
+    if (selected == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pilih layanan terlebih dahulu.')),
+      );
+      return;
+    }
+    widget.onBook(selected);
   }
 
   @override
@@ -122,77 +121,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     selected: _state.selectedService == 'combo',
                     onTap: () => _choose('combo'),
                   ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'Cek kuota mandiri',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: CarePetColors.ink,
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        onTap: _pickDate,
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: CarePetColors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: CarePetColors.border),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.calendar_month_outlined,
-                                size: 16,
-                                color: CarePetColors.dusk,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                DateFormat(
-                                  'dd MMM yyyy',
-                                  'id_ID',
-                                ).format(_state.selectedDate),
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: CarePetColors.ink,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  if (_state.selectedService == 'grooming' ||
-                      _state.selectedService == 'combo')
-                    _availabilityTile(
-                      future: _state.availabilityFor('grooming'),
-                      serviceType: 'grooming',
-                    ),
-                  if (_state.selectedService == 'boarding' ||
-                      _state.selectedService == 'combo') ...[
-                    if (_state.selectedService == 'combo')
-                      const SizedBox(height: 10),
-                    _availabilityTile(
-                      future: _state.availabilityFor('boarding'),
-                      serviceType: 'boarding',
-                    ),
-                  ],
                   const SizedBox(height: 22),
                   FilledButton(
-                    onPressed: () => widget.onBook(_state.selectedService),
+                    onPressed: _continueToBooking,
                     child: const Text('Cek Jadwal & Booking'),
                   ),
                 ],
@@ -312,106 +243,4 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   );
 
-  Widget _availabilityTile({
-    required Future<Availability>? future,
-    required String serviceType,
-  }) => FutureBuilder<Availability>(
-    future: future,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 8),
-          child: LinearProgressIndicator(),
-        );
-      }
-      if (snapshot.hasError) {
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: CarePetStyle.callout(),
-          child: Text(
-            snapshot.error.toString(),
-            style: const TextStyle(fontSize: 13, color: CarePetColors.ink),
-          ),
-        );
-      }
-      final data = snapshot.data;
-      if (data == null) return const SizedBox.shrink();
-      if (serviceType == 'boarding') {
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(14),
-          decoration: CarePetStyle.callout(),
-          child: Text(
-            'Penitipan · ${data.remaining} dari ${data.capacity} kandang tersisa untuk tanggal yang dipilih.',
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: CarePetColors.ink,
-            ),
-          ),
-        );
-      }
-      if (data.groomingSlots.isEmpty) {
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(14),
-          decoration: CarePetStyle.callout(),
-          child: const Text(
-            'Belum ada sesi grooming tersedia.',
-            style: TextStyle(fontSize: 13, color: CarePetColors.ink),
-          ),
-        );
-      }
-      final free = data.groomingSlots.where((slot) => slot.available).length;
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: CarePetStyle.card(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Grooming · $free sesi tersedia dari ${data.groomingSlots.length} sesi.',
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: CarePetColors.ink,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: data.groomingSlots
-                  .map(
-                    (slot) => Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: slot.available
-                            ? CarePetColors.softCallout
-                            : CarePetColors.disabledSlot,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        '${slot.time} · ${slot.available ? '${slot.remaining} slot' : 'Penuh'}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: slot.available
-                              ? CarePetColors.ink
-                              : CarePetColors.denim,
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ],
-        ),
-      );
-    },
-  );
 }

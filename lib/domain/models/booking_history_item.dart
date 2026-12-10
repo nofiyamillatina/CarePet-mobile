@@ -13,6 +13,7 @@ class BookingHistoryItem {
     this.timeSlot,
     this.animalConditionReason = '',
     this.rejectionReason = '',
+    this.bookingGroupIds = const [],
   });
 
   final int id;
@@ -28,6 +29,9 @@ class BookingHistoryItem {
   final String status;
   final String animalConditionReason;
   final String rejectionReason;
+  final List<int> bookingGroupIds;
+
+  List<int> get cancellationIds => {id, ...bookingGroupIds}.toList();
 
   String get displayCode {
     if (bookingCode.isNotEmpty) return bookingCode;
@@ -63,6 +67,12 @@ class BookingHistoryItem {
       animalConditionReason:
           json['animal_condition_reason']?.toString() ?? '',
       rejectionReason: json['rejection_reason']?.toString() ?? '',
+      bookingGroupIds: json['booking_group_ids'] is List
+          ? (json['booking_group_ids'] as List)
+                .map((value) => int.tryParse('$value'))
+                .whereType<int>()
+                .toList(growable: false)
+          : const [],
     );
   }
 

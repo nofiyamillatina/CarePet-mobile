@@ -59,7 +59,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ),
     );
     if (confirmed != true) return;
-    final ok = await _state.cancelBooking(item.id);
+    final ok = await _state.cancelBooking(
+      item.id,
+      bookingIds: item.cancellationIds,
+    );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

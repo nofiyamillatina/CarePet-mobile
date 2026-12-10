@@ -46,12 +46,12 @@ class BookingHistoryController extends ChangeNotifier {
     }
   }
 
-  Future<bool> cancelBooking(int id) async {
+  Future<bool> cancelBooking(int id, {List<int> bookingIds = const []}) async {
     isCancelling = true;
     error = null;
     notifyListeners();
     try {
-      await _repository.cancel(id);
+      await _repository.cancel(id, bookingIds: bookingIds);
       CatalogRepository.invalidateAvailability();
       await load();
       return true;

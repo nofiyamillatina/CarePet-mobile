@@ -199,14 +199,17 @@ class BookingRepository {
   }
 
   Future<BookingReceipt> cancel(BookingReceipt receipt) async {
-    for (final booking in receipt.bookings) {
-      if (booking.id != null) {
-        await _api.patch(
-          '/queues/${booking.id}/cancel',
-          const {},
-          authenticated: true,
-        );
-      }
+    final bookingIds = receipt.bookings
+        .map((booking) => booking.id)
+        .whereType<int>()
+        .toSet()
+        .toList(growable: false);
+    if (bookingIds.isNotEmpty) {
+      await _api.patch(
+        '/queues/${bookingIds.first}/cancel',
+        {'booking_ids': bookingIds},
+        authenticated: true,
+      );
     }
     CatalogRepository.invalidateAvailability();
     return refreshDetails(receipt);

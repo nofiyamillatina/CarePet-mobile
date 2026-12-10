@@ -24,7 +24,11 @@ class BookingHistoryRepository {
         .toList(growable: false);
   }
 
-  Future<void> cancel(int id) async {
-    await _api.patch('/queues/$id/cancel', const {}, authenticated: true);
+  Future<void> cancel(int id, {List<int> bookingIds = const []}) async {
+    await _api.patch(
+      '/queues/$id/cancel',
+      {'booking_ids': {id, ...bookingIds}.toList()},
+      authenticated: true,
+    );
   }
 }
